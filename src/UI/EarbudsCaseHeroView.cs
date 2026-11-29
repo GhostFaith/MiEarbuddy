@@ -10,9 +10,9 @@ using MiBudsApp.Common;
 namespace MiBudsApp.UI
 {
     /// <summary>
-    /// Visualizador central realista do estojo e auscultadores com imagem de alta fidelidade
-    /// e indicadores de bateria tipo cápsula com código de cores e modo de carga.
-    /// 100% compatível com C# 5 e Windows .NET Framework 4.0+.
+    /// Realistic central visualizer of the charging case and earbuds with high-fidelity artwork
+    /// and color-coded capsule battery indicators with charging status.
+    /// 100% compatible with C# 5 and Windows .NET Framework 4.0+.
     /// </summary>
     public class EarbudsCaseHeroView : Panel
     {
@@ -31,13 +31,13 @@ namespace MiBudsApp.UI
         private bool imageLoadAttempted = false;
         private readonly object imageLock = new object();
 
-        // Cores de bateria oficiais Xiaomi HyperOS / iOS Modern
+        // Official Xiaomi HyperOS / Modern iOS battery colors
         private static readonly Color ColBatteryGreen = Color.FromArgb(52, 199, 89);
         private static readonly Color ColBatteryOrange = Color.FromArgb(255, 149, 0);
         private static readonly Color ColBatteryRed = Color.FromArgb(255, 69, 58);
         private static readonly Color ColBatteryMuted = Color.FromArgb(120, 120, 128);
 
-        // Cores dos cartões de bateria
+        // Battery card colors
         private static readonly Color ColBadgeBg = Color.FromArgb(30, 31, 38);
         private static readonly Color ColBadgeBorder = Color.FromArgb(44, 46, 56);
         private static readonly Color ColCapsuleBorder = Color.FromArgb(90, 93, 105);
@@ -141,7 +141,7 @@ namespace MiBudsApp.UI
                 if (imageLoadAttempted) return null;
                 imageLoadAttempted = true;
 
-                // 1. Tentar carregar a partir dos recursos embutidos (assembly manifest)
+                // 1. Try loading from embedded resources (assembly manifest)
                 try
                 {
                     Assembly asm = Assembly.GetExecutingAssembly();
@@ -176,7 +176,7 @@ namespace MiBudsApp.UI
                 }
                 catch { }
 
-                // 2. Fallback: procurar ficheiro case.png no diretório da app
+                // 2. Fallback: look for case.png in the application directory
                 try
                 {
                     string[] searchPaths = new string[]
@@ -217,7 +217,7 @@ namespace MiBudsApp.UI
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            // 0. Desenhar o cartão de fundo com cantos arredondados
+            // 0. Draw the background card with rounded corners
             Color parentBg = Parent != null ? Parent.BackColor : Color.FromArgb(14, 15, 18);
             using (var clearBrush = new SolidBrush(parentBg))
             {
@@ -233,7 +233,7 @@ namespace MiBudsApp.UI
                 g.DrawPath(cardPen, cardPath);
             }
 
-            // 1. Layout dos Badges de Bateria (Inferior)
+            // 1. Battery Badges Layout (Bottom)
             int badgeH = 52;
             int badgeY = Math.Max(12, h - badgeH - 12);
             int margin = 12;
@@ -241,7 +241,7 @@ namespace MiBudsApp.UI
             int availableW = w - (margin * 2) - (gap * 2);
             int badgeW = Math.Max(20, availableW / 3);
 
-            // 2. Desenhar a Imagem do Estojo (Superior / Centralizado)
+            // 2. Draw the Case Image (Top / Centered)
             int maxImgH = Math.Max(60, badgeY - 14);
             int targetImgSize = Math.Min(155, Math.Min(w - 40, maxImgH));
             if (targetImgSize < 60) targetImgSize = 60;
@@ -250,7 +250,7 @@ namespace MiBudsApp.UI
             int imgX = (w - targetImgSize) / 2;
             int imgY = Math.Max(6, (badgeY - targetImgSize) / 2);
 
-            // Sombra suave sob o estojo
+            // Soft shadow beneath the case
             using (var shadowBrush = new SolidBrush(Color.FromArgb(28, 0, 0, 0)))
             {
                 int shadowW = (int)(targetImgSize * 0.88);
@@ -270,11 +270,11 @@ namespace MiBudsApp.UI
             }
             else
             {
-                // Fallback elegante caso a imagem não possa ser carregada
+                // Graceful fallback if the image cannot be loaded
                 DrawProceduralCaseFallback(g, w / 2, imgY + targetImgSize / 2, targetImgSize);
             }
 
-            // 3. Ordem obrigatória dos badges: Esq (Left) | Caixa (Case) | Dir (Right)
+            // 3. Required badge order: Left | Case | Right
             string lblLeft = Localization.BatteryLeft;
             string lblCase = Localization.BatteryCase;
             string lblRight = Localization.BatteryRight;
@@ -283,7 +283,7 @@ namespace MiBudsApp.UI
             int xCase = margin + badgeW + gap;
             int xRight = margin + (badgeW + gap) * 2;
 
-            // Alargar o último badge para compensar arredondamento de divisão inteira
+            // Widen the last badge to compensate for integer division rounding
             int lastBadgeW = w - margin - xRight;
             if (lastBadgeW < badgeW) lastBadgeW = badgeW;
 
@@ -306,7 +306,7 @@ namespace MiBudsApp.UI
                 g.DrawPath(pen, path);
             }
 
-            // LED de estado
+            // Status LED
             Color ledColor = isConnected ? Color.FromArgb(240, 240, 255) : Color.FromArgb(28, 140, 255);
             using (var ledPen = new Pen(ledColor, 2f))
             {
@@ -315,13 +315,13 @@ namespace MiBudsApp.UI
         }
 
         /// <summary>
-        /// Desenha um cartão de bateria (badge) com etiqueta, cápsula gráfica realista com terminal e percentagem nítida.
+        /// Draws a battery card (badge) with label, realistic capsule graphic with terminal, and crisp percentage text.
         /// </summary>
         private void DrawBatteryBadge(Graphics g, int x, int y, int width, int height, string label, int percent, bool charging)
         {
             Rectangle rect = new Rectangle(x, y, width, height);
 
-            // Fundo pill do badge
+            // Pill badge background
             using (var path = CreateRoundedRectPath(rect, 10))
             using (var brush = new SolidBrush(ColBadgeBg))
             using (var pen = new Pen(charging ? Color.FromArgb(40, ColBatteryGreen) : ColBadgeBorder, 1f))
@@ -330,7 +330,7 @@ namespace MiBudsApp.UI
                 g.DrawPath(pen, path);
             }
 
-            // Determinar cor do estado da bateria
+            // Determine battery status color
             Color statusColor;
             if (charging)
             {
@@ -353,7 +353,7 @@ namespace MiBudsApp.UI
                 statusColor = ColBatteryMuted;
             }
 
-            // Construir texto da percentagem
+            // Build percentage text
             string textPercent;
             if (percent >= 0 && percent <= 100)
             {
@@ -368,7 +368,7 @@ namespace MiBudsApp.UI
                 textPercent = Localization.BatteryUnknown;
             }
 
-            // 1. Linha superior: Etiqueta (Esq / Caixa / Dir ou Left / Case / Right)
+            // 1. Top line: Label (Esq / Caixa / Dir or Left / Case / Right)
             using (var fontLbl = new Font("Segoe UI", 8f, FontStyle.Regular))
             {
                 Rectangle rLbl = new Rectangle(x + 4, y + 5, width - 8, 16);
@@ -376,12 +376,12 @@ namespace MiBudsApp.UI
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             }
 
-            // 2. Linha inferior: Cápsula gráfica + Percentagem em 10pt Negrito
+            // 2. Bottom line: Capsule graphic + 10pt Bold Percentage
             using (var fontNum = new Font("Segoe UI", 10f, FontStyle.Bold))
             {
                 Size textSize = TextRenderer.MeasureText(textPercent, fontNum);
 
-                // Dimensões da cápsula gráfica
+                // Capsule graphic dimensions
                 int capsuleBodyW = 22;
                 int capsuleBodyH = 12;
                 int nippleW = 2;
@@ -394,10 +394,10 @@ namespace MiBudsApp.UI
 
                 int capsuleY = y + 25 + (20 - capsuleBodyH) / 2;
 
-                // Desenhar a cápsula de bateria
+                // Draw the battery capsule
                 DrawMiniBatteryCapsule(g, startX, capsuleY, capsuleBodyW, capsuleBodyH, nippleW, nippleH, percent, charging, statusColor);
 
-                // Desenhar o texto da percentagem com contraste elevado
+                // Draw the percentage text with high contrast
                 Rectangle rNum = new Rectangle(startX + totalCapsuleW + gapCapsuleText, y + 23, width - (startX + totalCapsuleW + gapCapsuleText - x) - 2, 24);
                 Color textColor = (percent >= 0 || charging) ? Color.FromArgb(248, 248, 252) : ColBatteryMuted;
                 if (charging) textColor = ColBatteryGreen;
@@ -408,13 +408,13 @@ namespace MiBudsApp.UI
         }
 
         /// <summary>
-        /// Desenha uma cápsula de bateria com corpo arredondado, terminal (nipple) e nível interno de preenchimento.
+        /// Draws a battery capsule with rounded body, terminal (nipple), and internal fill level.
         /// </summary>
         private void DrawMiniBatteryCapsule(Graphics g, int x, int y, int bodyW, int bodyH, int nippleW, int nippleH, int percent, bool charging, Color statusColor)
         {
             Rectangle bodyRect = new Rectangle(x, y, bodyW, bodyH);
 
-            // Contorno da cápsula
+            // Capsule outline
             Color penColor = (percent >= 0 || charging) ? ColCapsuleBorder : Color.FromArgb(65, 68, 78);
             using (var pathBody = CreateRoundedRectPath(bodyRect, 2))
             using (var penBody = new Pen(penColor, 1.2f))
@@ -422,7 +422,7 @@ namespace MiBudsApp.UI
                 g.DrawPath(penBody, pathBody);
             }
 
-            // Terminal (nipple) no lado direito
+            // Terminal (nipple) on the right side
             int nippleX = x + bodyW;
             int nippleY = y + (bodyH - nippleH) / 2;
             Rectangle nippleRect = new Rectangle(nippleX, nippleY, nippleW, nippleH);
@@ -432,7 +432,7 @@ namespace MiBudsApp.UI
                 g.FillPath(brushNipple, pathNipple);
             }
 
-            // Preenchimento interno conforme a percentagem
+            // Internal fill proportional to percentage
             if (percent > 0)
             {
                 int maxInnerW = bodyW - 4;

@@ -3,7 +3,7 @@ using System;
 namespace MiBudsApp.Bluetooth
 {
     /// <summary>
-    /// Algoritmo de autenticação Xiaomi MMA E21 (desafio e resposta).
+    /// Xiaomi MMA E21 authentication algorithm (challenge and response).
     /// </summary>
     public static class XiaomiAuth
     {
@@ -193,7 +193,7 @@ namespace MiBudsApp.Bluetooth
         }
 
         /// <summary>
-        /// Gera a resposta de 16 bytes a partir do desafio recebido.
+        /// Generates the 16-byte response from the received challenge.
         /// </summary>
         public static byte[] E21(byte[] inp16)
         {

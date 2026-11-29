@@ -49,7 +49,7 @@ namespace MiBudsApp.UI
         private readonly XiaomiMmaClient client;
         private TrayManager trayManager;
 
-        // Cores oficiais Xiaomi HyperOS Dark Theme (com destaque azul a pedido do utilizador)
+        // Official Xiaomi HyperOS Dark Theme colors (with blue accent per user preference)
         private readonly Color colBg = Color.FromArgb(14, 15, 18);
         private readonly Color colCard = Color.FromArgb(24, 25, 30);
         private readonly Color colCardBorder = Color.FromArgb(38, 40, 48);
@@ -58,7 +58,7 @@ namespace MiBudsApp.UI
         private readonly Color colTextSecondary = Color.FromArgb(142, 142, 147);
         private readonly Color colGreen = Color.FromArgb(52, 199, 89);
 
-        // Controlos
+        // Controls
         private Panel pnlHeader;
         private Label lblTitle;
         private Label lblStatusPill;
@@ -95,14 +95,14 @@ namespace MiBudsApp.UI
 
             IntPtr force = this.Handle;
 
-            // Ligar eventos do cliente Bluetooth
+            // Hook Bluetooth client events
             client.Connected += OnConnected;
             client.Disconnected += OnDisconnected;
             client.BatteryUpdated += OnBatteryUpdated;
             client.NoiseModeChanged += OnNoiseModeChanged;
             client.StatusChanged += OnStatusChanged;
 
-            // Ligar evento de troca de idioma
+            // Hook language change event
             Localization.LanguageChanged += OnLanguageChanged;
 
             UpdateLocalizedStrings();
@@ -119,7 +119,7 @@ namespace MiBudsApp.UI
             {
                 CreateParams cp = base.CreateParams;
                 cp.ClassStyle |= 0x20000; // CS_DROPSHADOW
-                cp.Style |= 0x00040000;   // WS_THICKFRAME: Redimensionamento nativo fluido com cantos DWM
+                cp.Style |= 0x00040000;   // WS_THICKFRAME: Smooth native resizing with DWM corners
                 return cp;
             }
         }
@@ -145,7 +145,7 @@ namespace MiBudsApp.UI
             this.BackColor = colBg;
             this.Icon = TrayManager.CreateEarbudIcon();
 
-            // 1. Cabeçalho / Barra Superior (Altura 76px) com DoubleBuffering ativado
+            // 1. Header / Top Bar (Height 76px) with DoubleBuffering enabled
             pnlHeader = new DoubleBufferedPanel
             {
                 Dock = DockStyle.Top,
@@ -177,7 +177,7 @@ namespace MiBudsApp.UI
             };
             lblStatusPill.MouseDown += Header_MouseDown;
 
-            // Botão Fechar (✕) - Estilo Moderno com margem superior e cantos arredondados
+            // Close Button (✕) - Modern Style with top margin and rounded corners
             btnClose = new ModernCaptionButton
             {
                 Text = "✕",
@@ -192,7 +192,7 @@ namespace MiBudsApp.UI
             };
             btnClose.Click += (s, e) => this.Hide();
 
-            // Botão Minimizar (─)
+            // Minimize Button (─)
             btnMin = new ModernCaptionButton
             {
                 Text = "─",
@@ -207,7 +207,7 @@ namespace MiBudsApp.UI
             };
             btnMin.Click += (s, e) => this.WindowState = FormWindowState.Minimized;
 
-            // Botão Repor Tamanho (↺)
+            // Reset Size Button (↺)
             btnResetSize = new ModernCaptionButton
             {
                 Text = "↺",
@@ -226,7 +226,7 @@ namespace MiBudsApp.UI
                 this.CenterToScreen();
             };
 
-            // Botão de Idioma PT / EN com cantos arredondados e borda limpa (sem símbolo a pedido do utilizador)
+            // Language Toggle Button PT / EN with rounded corners and clean border (no icon per user preference)
             btnLanguage = new ModernCaptionButton
             {
                 Text = Localization.IsPortuguese ? "PT" : "EN",
@@ -256,8 +256,8 @@ namespace MiBudsApp.UI
             pnlHeader.Controls.Add(btnClose);
             this.Controls.Add(pnlHeader);
 
-            // 2. Cartão Visual dos Earbuds & Caixa (Hero Card)
-            // Margens uniformes: X = 16, Top = 76 + 14 = 90, Altura = 216
+            // 2. Earbuds & Case Visual Card (Hero Card)
+            // Uniform margins: X = 16, Top = 76 + 14 = 90, Height = 216
             heroView = new EarbudsCaseHeroView
             {
                 Location = new Point(16, 90),
@@ -272,8 +272,8 @@ namespace MiBudsApp.UI
                 heroView.UpdateBattery(client.Battery);
             }
 
-            // 3. Cartão de Cancelamento de Ruído (Controlo de Ruído)
-            // Top = 306 + 14 = 320, Altura = 176
+            // 3. Noise Cancellation Card (Noise Control)
+            // Top = 306 + 14 = 320, Height = 176
             pnlNoiseCard = new RoundedPanel
             {
                 Location = new Point(16, 320),
@@ -293,7 +293,7 @@ namespace MiBudsApp.UI
             };
             pnlNoiseCard.Controls.Add(lblNoiseTitle);
 
-            // Três botões circulares na ordem oficial da Xiaomi: Transparência, Cancelamento, Desativado
+            // Three circular buttons in official Xiaomi order: Transparency, Cancellation, Off
             btnTrans = new CircularNoiseButton(Localization.TransparencyTitle, Localization.TransparencySubtitle, NoiseMode.Transparency);
             btnTrans.Click += (s, e) => SelectNoiseMode(NoiseMode.Transparency);
 
@@ -311,8 +311,8 @@ namespace MiBudsApp.UI
 
             this.Controls.Add(pnlNoiseCard);
 
-            // 4. Cartão Inferior com Informações e Ação de Minimizar
-            // Top = 496 + 14 = 510, Altura = Math.Max(150, ClientSize.Height - 510 - 14)
+            // 4. Bottom Card with Info and Minimize Action
+            // Top = 496 + 14 = 510, Height = Math.Max(150, ClientSize.Height - 510 - 14)
             int initialFooterH = Math.Max(150, this.ClientSize.Height - 510 - 14);
             pnlFooter = new RoundedPanel
             {
@@ -370,7 +370,7 @@ namespace MiBudsApp.UI
             if (pnlHeader == null) return;
             int w = pnlHeader.ClientSize.Width;
 
-            // Margem superior e lateral direita limpas e consistentes
+            // Clean, consistent top and right margins
             int right = w - 14;
             int btnY = 13;
             int btnH = 26;
@@ -380,36 +380,36 @@ namespace MiBudsApp.UI
             int xReset = xMin - 4 - 26;
             int xLang = xReset - 6 - 36;
 
-            // 1. Fechar (✕): 32x26px
+            // 1. Close (✕): 32x26px
             if (btnClose != null)
             {
                 btnClose.Size = new Size(32, btnH);
                 btnClose.Location = new Point(xClose, btnY);
             }
 
-            // 2. Minimizar (─): 32x26px
+            // 2. Minimize (─): 32x26px
             if (btnMin != null)
             {
                 btnMin.Size = new Size(32, btnH);
                 btnMin.Location = new Point(xMin, btnY);
             }
 
-            // 3. Repor Tamanho (↺): 26x26px
+            // 3. Reset Size (↺): 26x26px
             if (btnResetSize != null)
             {
                 btnResetSize.Size = new Size(26, btnH);
                 btnResetSize.Location = new Point(xReset, btnY);
             }
 
-            // 4. Alternar Idioma (PT / EN): 36x26px
+            // 4. Toggle Language (PT / EN): 36x26px
             if (btnLanguage != null)
             {
                 btnLanguage.Size = new Size(36, btnH);
                 btnLanguage.Location = new Point(xLang, btnY);
             }
 
-            // Título totalmente adaptativo e com altura suficiente (36px) para nunca cortar o texto na horizontal
-            // Espaçamento generoso (gap de 18px) antes do botão de idioma para nunca ficar colado
+            // Fully adaptive title with enough height (36px) to avoid horizontal clipping
+            // Generous spacing (18px gap) before the language button so it never touches
             if (lblTitle != null)
             {
                 lblTitle.Location = new Point(18, 11);
@@ -795,7 +795,7 @@ namespace MiBudsApp.UI
         {
             if (e.CloseReason == CloseReason.UserClosing)
             {
-                // Minimizar para a bandeja em vez de fechar
+                // Minimize to tray instead of closing
                 e.Cancel = true;
                 this.Hide();
             }
@@ -815,14 +815,14 @@ namespace MiBudsApp.UI
 
             if (m.Msg == WM_NCACTIVATE)
             {
-                // Impede que o DefWindowProc desenhe a barra de título clássica ao ativar/desativar pela barra de tarefas
+                // Prevents DefWindowProc from drawing the classic title bar when activating/deactivating from the taskbar
                 m.Result = (IntPtr)1;
                 return;
             }
 
             if (m.Msg == WM_NCPAINT)
             {
-                // Impede que o Windows desenhe bordas não-cliente em torno da janela
+                // Prevents Windows from drawing non-client borders around the window
                 m.Result = IntPtr.Zero;
                 return;
             }
@@ -857,13 +857,13 @@ namespace MiBudsApp.UI
             const int HTBOTTOMLEFT = 16;
             const int HTBOTTOMRIGHT = 17;
 
-            // Permite redimensionar a janela arrastando os rebordos ou cantos
+            // Allows resizing the window by dragging edges or corners
             if (m.Msg == WM_NCHITTEST)
             {
                 base.WndProc(ref m);
                 Point pt = this.PointToClient(new Point(m.LParam.ToInt32()));
 
-                // Os botões da barra de título no canto superior direito devem receber os cliques normalmente
+                // Title bar buttons in the top-right corner must receive clicks normally
                 if (pt.X >= ClientSize.Width - 180 && pt.Y <= 44)
                 {
                     return;
@@ -903,7 +903,7 @@ namespace MiBudsApp.UI
     }
 
     /// <summary>
-    /// Botão circular elegante de controlo de ruído baseado diretamente no design da aplicação Xiaomi Earbuds.
+    /// Sleek circular noise control button modeled directly after the Xiaomi Earbuds app design.
     /// </summary>
     public class CircularNoiseButton : Control
     {
@@ -972,7 +972,7 @@ namespace MiBudsApp.UI
             int circleY = 6;
             Rectangle circleRect = new Rectangle(cx - circleD / 2, circleY, circleD, circleD);
 
-            // Cores do botão circular (Azul vibrante)
+            // Circular button colors (Vibrant Blue)
             Color colAccent = Color.FromArgb(28, 140, 255);       // Modern Vibrant Blue
             Color colCircleBg = isActive ? Color.FromArgb(16, 36, 62) :
                                 isHovered ? Color.FromArgb(36, 37, 44) : Color.FromArgb(26, 27, 32);
@@ -987,11 +987,11 @@ namespace MiBudsApp.UI
                 g.DrawEllipse(pen, circleRect);
             }
 
-            // Desenhar Ícone Vectorial Específico do Modo
+            // Draw mode-specific vector icon
             Color iconColor = isActive ? Color.White : (isHovered ? Color.FromArgb(220, 220, 225) : Color.FromArgb(140, 140, 148));
             DrawModeIcon(g, cx, circleY + circleD / 2, iconColor);
 
-            // Texto: Título
+            // Text: Title
             Color titleColor = isActive ? Color.White : (isHovered ? Color.FromArgb(240, 240, 245) : Color.FromArgb(160, 160, 168));
             using (var fontTitle = new Font("Segoe UI", 8.2f, isActive ? FontStyle.Bold : FontStyle.Regular))
             {
@@ -1000,7 +1000,7 @@ namespace MiBudsApp.UI
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
             }
 
-            // Texto: Subtítulo
+            // Text: Subtitle
             using (var fontSub = new Font("Segoe UI", 7.2f, FontStyle.Regular))
             {
                 Rectangle rSub = new Rectangle(1, circleY + circleD + 26, Width - 2, 18);
@@ -1017,27 +1017,27 @@ namespace MiBudsApp.UI
                 pen.StartCap = LineCap.Round;
                 pen.EndCap = LineCap.Round;
 
-                // Silhueta central de auscultador
+                // Center earbud silhouette
                 g.FillEllipse(brush, cx - 4, cy - 6, 8, 8);
                 g.FillRoundedRectangle(brush, cx, cy - 2, 3, 8, 1);
 
                 if (mode == NoiseMode.Transparency)
                 {
-                    // Ondas de som abertas expandindo para fora (Transparência)
+                    // Open sound waves expanding outward (Transparency)
                     pen.DashStyle = DashStyle.Dash;
                     g.DrawArc(pen, cx - 14, cy - 12, 28, 24, 135, 90);
                     g.DrawArc(pen, cx - 14, cy - 12, 28, 24, -45, 90);
                 }
                 else if (mode == NoiseMode.NoiseCancellation)
                 {
-                    // Arcos de isolamento / bloqueio acústico protetor
+                    // Protective acoustic isolation / noise-blocking arcs
                     pen.DashStyle = DashStyle.Solid;
                     g.DrawArc(pen, cx - 15, cy - 13, 30, 26, 120, 120);
                     g.DrawArc(pen, cx - 15, cy - 13, 30, 26, -60, 120);
                 }
                 else
                 {
-                    // Modo Desativado: Círculo fino neutro
+                    // Off Mode: Neutral thin circle
                     using (var thinPen = new Pen(col, 1.3f))
                     {
                         g.DrawEllipse(thinPen, cx - 12, cy - 12, 24, 24);
@@ -1106,8 +1106,8 @@ namespace MiBudsApp.UI
     }
 
     /// <summary>
-    /// Botão de controlo moderno para barra de cabeçalho com cantos arredondados e suporte anti-aliased.
-    /// 100% compatível com C# 5 e .NET Framework 4.0+.
+    /// Modern header control button with rounded corners and anti-aliased rendering.
+    /// 100% compatible with C# 5 and .NET Framework 4.0+.
     /// </summary>
     public class ModernCaptionButton : Button
     {
@@ -1179,14 +1179,14 @@ namespace MiBudsApp.UI
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            // 1. SEMPRE limpar o fundo com a cor do painel pai para evitar qualquer artefacto/fantasma de transparência
+            // 1. ALWAYS clear the background with the parent panel color to avoid any transparency ghosting/artifacts
             Color parentBg = Parent != null ? Parent.BackColor : Color.FromArgb(14, 15, 18);
             using (var clearBrush = new SolidBrush(parentBg))
             {
                 g.FillRectangle(clearBrush, ClientRectangle);
             }
 
-            // 2. Desenhar o fundo arredondado se não for transparente
+            // 2. Draw the rounded background if not transparent
             Color bg = isPressed ? PressedBackColor : (isHovered ? HoverBackColor : NormalBackColor);
             Color fg = isHovered ? HoverForeColor : NormalForeColor;
 

@@ -185,7 +185,7 @@ namespace MiBudsApp.Bluetooth
                     changed = true;
                 }
             }
-            else if (val == 0x7F) // Sentinela Bluetooth: no estojo / sem percentagem direta
+            else if (val == 0x7F) // Bluetooth sentinel: inside case / no direct percentage
             {
                 if (charging != chg)
                 {
@@ -259,7 +259,7 @@ namespace MiBudsApp.Bluetooth
         {
             try
             {
-                // 1. Prioridade Máxima: Windows Bluetooth API (bthprops.cpl) para encontrar o dispositivo EFETIVAMENTE CONECTADO
+                // 1. Top Priority: Windows Bluetooth API (bthprops.cpl) to find the ACTIVELY CONNECTED device
                 try
                 {
                     var sp = new BLUETOOTH_DEVICE_SEARCH_PARAMS
@@ -291,7 +291,7 @@ namespace MiBudsApp.Bluetooth
                                 {
                                     if (di.fConnected)
                                     {
-                                        // Dispositivo ativamente conectado encontrado!
+                                        // Actively connected device found!
                                         DeviceAddress = di.Address;
                                         DeviceName = di.szName;
                                         AppLog.Log(string.Format("DetectDeviceAddress: active connected device found: {0} (0x{1:X12})", DeviceName, DeviceAddress));
@@ -310,7 +310,7 @@ namespace MiBudsApp.Bluetooth
                             BluetoothFindDeviceClose(hFind);
                         }
 
-                        // Se nenhum está marcado como conectado no momento, usar o primeiro memorizado como fallback
+                        // If none is currently marked as connected, use the first remembered device as fallback
                         if (firstRememberedMac != 0)
                         {
                             DeviceAddress = firstRememberedMac;
@@ -325,7 +325,7 @@ namespace MiBudsApp.Bluetooth
                     AppLog.Log("DetectDeviceAddress bthprops exception: " + exBth.Message);
                 }
 
-                // 2. Fallback de Registro (caso bthprops falhe): Enum\BTHENUM
+                // 2. Registry Fallback (if bthprops fails): Enum\BTHENUM
                 using (var root = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\BTHENUM"))
                 {
                     if (root != null)
@@ -367,7 +367,7 @@ namespace MiBudsApp.Bluetooth
                     }
                 }
 
-                // 3. Fallback de Registro Secundário: BTHPORT\Parameters\Devices
+                // 3. Secondary Registry Fallback: BTHPORT\Parameters\Devices
                 using (var root = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices"))
                 {
                     if (root != null)
@@ -424,9 +424,9 @@ namespace MiBudsApp.Bluetooth
                 {
                     DetectDeviceAddress();
                     AppLog.Log("Detected device: " + DeviceName + " (0x" + DeviceAddress.ToString("X") + ")");
-                    FireStatusChanged("A procurar auscultadores...");
+                    FireStatusChanged("Searching for earphones...");
 
-                    // 1. Tentar ler bateria da caixa e earbuds pelo FastPair primeiro
+                    // 1. Try reading case and earbuds battery via FastPair first
                     try
                     {
                         FetchFastPairBattery();
@@ -436,7 +436,7 @@ namespace MiBudsApp.Bluetooth
                         AppLog.Log("FetchFastPairBattery error: " + ex.Message);
                     }
 
-                    // 2. Conectar ao serviço XiaoAi para controlo total de ANC e notificações
+                    // 2. Connect to XiaoAi service for full ANC control and notifications
                     bool connected = false;
                     try
                     {
@@ -454,7 +454,7 @@ namespace MiBudsApp.Bluetooth
                         Battery = new BatteryState();
                         FireBatteryUpdated(Battery);
                         FireDisconnected();
-                        FireStatusChanged("Aguardando ligação dos auscultadores...");
+                        FireStatusChanged("Waiting for earphones connection...");
 
                         for (int i = 0; i < 30 && shouldRun; i++)
                         {
@@ -463,7 +463,7 @@ namespace MiBudsApp.Bluetooth
                         continue;
                     }
 
-                    // 3. Loop de escuta de notificações
+                    // 3. Notification listener loop
                     AppLog.Log("Starting RunXiaoAiSession...");
                     try
                     {
@@ -479,7 +479,7 @@ namespace MiBudsApp.Bluetooth
                     Battery = new BatteryState();
                     FireBatteryUpdated(Battery);
                     FireDisconnected();
-                    FireStatusChanged("Ligação perdida. A reconectar...");
+                    FireStatusChanged("Connection lost. Reconnecting...");
                     Thread.Sleep(2000);
                 }
             }
@@ -593,7 +593,7 @@ namespace MiBudsApp.Bluetooth
             bool authed = false;
             DateTime lastBatteryPoll = DateTime.MinValue;
 
-            // Iniciar autenticação E21
+            // Start E21 authentication
             byte[] myChallenge = new byte[16];
             new Random().NextBytes(myChallenge);
             byte[] authParams = new byte[17];
@@ -613,7 +613,7 @@ namespace MiBudsApp.Bluetooth
                 }
                 else if (r == 0)
                 {
-                    // Socket fechado pelo dispositivo
+                    // Socket closed by device
                     break;
                 }
 
@@ -649,7 +649,7 @@ namespace MiBudsApp.Bluetooth
                             int serial = isCmd ? buf[pos + 7] : buf[pos + 8];
                             AppLog.Log(string.Format("Received frame: opcode=0x{0:X2}, isCmd={1}, bodyLen={2}", opcode, isCmd, bodyLen));
 
-                            if (isCmd && opcode == 0x50) // Desafio enviado pelos auscultadores
+                            if (isCmd && opcode == 0x50) // Challenge sent by earphones
                             {
                                 if (bodyLen >= 18 && buf[pos + 8] == 0x01)
                                 {
@@ -663,7 +663,7 @@ namespace MiBudsApp.Bluetooth
                                     AppLog.Log("Sent E21 challenge response");
                                 }
                             }
-                            else if (isCmd && opcode == 0x51) // Fim de autenticação
+                            else if (isCmd && opcode == 0x51) // Authentication complete
                             {
                                 SendRaw(BuildResponse(0x51, 1, serial, 0, new byte[] { 0x01 }));
                                 AppLog.Log("Sent auth complete confirmation");
@@ -672,25 +672,25 @@ namespace MiBudsApp.Bluetooth
                                     authed = true;
                                     IsConnected = true;
                                     FireConnected(DeviceName);
-                                    FireStatusChanged("Conectado");
+                                    FireStatusChanged("Connected");
                                     if (Battery != null && Battery.HasData)
                                     {
                                         FireBatteryUpdated(Battery);
                                     }
 
-                                    // Consultar estado inicial
+                                    // Query initial state
                                     QueryBatteryInternal();
                                     QueryNoiseInternal();
                                 }
                             }
-                            else if (opcode == 0x02) // Resposta de bateria / info
+                            else if (opcode == 0x02) // Battery / info response
                             {
                                 if (bodyLen >= 2)
                                 {
                                     ParseTargetInfo(buf, pos + 9, bodyLen - 2);
                                 }
                             }
-                            else if (opcode == 0xF3 || opcode == 0xF4) // Configuração / Notificação de ruído
+                            else if (opcode == 0xF3 || opcode == 0xF4) // Noise configuration / notification
                             {
                                 int overhead = isCmd ? 1 : 2;
                                 if (bodyLen >= overhead)
@@ -724,7 +724,7 @@ namespace MiBudsApp.Bluetooth
                     if (recordLen < 1 || p + recordLen + 1 > end) break;
                     int type = buf[p + 1];
 
-                    if (type == 7 && recordLen == 4) // Bateria L, R, Case
+                    if (type == 7 && recordLen == 4) // Battery L, R, Case
                     {
                         byte bL = buf[p + 2];
                         byte bR = buf[p + 3];
@@ -747,7 +747,7 @@ namespace MiBudsApp.Bluetooth
                             Battery.Left, Battery.LeftCharging, Battery.Right, Battery.RightCharging, Battery.Case, Battery.CaseCharging));
                         FireBatteryUpdated(Battery);
                     }
-                    else if (type == 0 && recordLen > 1) // Nome do dispositivo
+                    else if (type == 0 && recordLen > 1) // Device name
                     {
                         string name = Encoding.UTF8.GetString(buf, p + 2, recordLen - 1);
                         if (!string.IsNullOrEmpty(name))
@@ -774,13 +774,13 @@ namespace MiBudsApp.Bluetooth
                     if (recLen < 2 || p + recLen + 1 > end) break;
                     int type = (buf[p + 1] << 8) | buf[p + 2];
 
-                    if (type == 11 && recLen >= 4) // Configuração de Ruído (00 0B)
+                    if (type == 11 && recLen >= 4) // Noise Configuration (00 0B)
                     {
                         int mode = buf[p + 3];
                         if (mode >= 0 && mode <= 2)
                         {
                             NoiseMode incomingMode = (NoiseMode)mode;
-                            // 1. Se o utilizador alternou de modo pela aplicação recentemente (< 4s), ignorar notificações desatualizadas
+                            // 1. If the user recently switched mode via the app (< 4s), ignore stale notifications
                             if ((DateTime.UtcNow - lastUserModeTime).TotalMilliseconds < 4000)
                             {
                                 if (incomingMode != pendingUserMode)
@@ -791,8 +791,8 @@ namespace MiBudsApp.Bluetooth
                                 }
                             }
 
-                            // 2. Se a troca foi feita nos próprios auscultadores, o auricular secundário ou o DSP envia frequentemente
-                            // pacotes transitórios residuais com o modo anterior. Ignorar qualquer regressão para o modo anterior dentro de 2.5s.
+                            // 2. If switched directly on the earbuds, the secondary earbud or DSP often sends
+                            // residual transient packets with the previous mode. Ignore any regression to the previous mode within 2.5s.
                             if ((DateTime.UtcNow - lastNoiseTransitionTime).TotalMilliseconds < 2500)
                             {
                                 if (incomingMode == previousNoiseMode)
@@ -828,7 +828,7 @@ namespace MiBudsApp.Bluetooth
 
         private void QueryNoiseInternal()
         {
-            // Não consultar se o modo foi alterado recentemente (esperar que o hardware transicione sem interferências)
+            // Do not query if mode was recently changed (wait for hardware transition without interference)
             if ((DateTime.UtcNow - lastUserModeTime).TotalMilliseconds < 4000 ||
                 (DateTime.UtcNow - lastNoiseTransitionTime).TotalMilliseconds < 3000)
             {
@@ -887,7 +887,7 @@ namespace MiBudsApp.Bluetooth
 
         public void SetNoiseMode(NoiseMode mode)
         {
-            // Debounce: ignorar se o modo selecionado já for o atual e tiver sido aplicado recentemente
+            // Debounce: ignore if the selected mode is already active and was recently applied
             if (CurrentMode == mode && (DateTime.UtcNow - lastUserModeTime).TotalMilliseconds < 1500)
             {
                 return;
@@ -902,8 +902,8 @@ namespace MiBudsApp.Bluetooth
 
             int sn = Interlocked.Increment(ref sequenceNumber) & 0xFF;
 
-            // Comando canónico Xiaomi MMA para Redmi Buds 5 Pro:
-            // Opcode 0xF2 (XM_OPCODE_SET_DEVICE_CONFIG), App 4, TLV: len=4, type=0x000B (11 = Controlo de Ruído), mode, level=0
+            // Canonical Xiaomi MMA command for Redmi Buds 5 Pro:
+            // Opcode 0xF2 (XM_OPCODE_SET_DEVICE_CONFIG), App 4, TLV: len=4, type=0x000B (11 = Noise Control), mode, level=0
             byte[] tlv = new byte[] { 0x04, 0x00, 0x0B, (byte)mode, 0x00 };
             SendRaw(BuildCommand(0xF2, 4, sn, tlv));
 

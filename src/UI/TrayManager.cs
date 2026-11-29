@@ -64,7 +64,7 @@ namespace MiBudsApp.UI
 
             contextMenu.Opening += (s, e) =>
             {
-                // NÃO executar Refresh síncrono para garantir abertura 100% instantânea sem congelar a UI
+                // Do NOT run synchronous Refresh to ensure 100% instant opening without freezing the UI
                 UpdateTooltip();
                 UpdateNoiseModeChecked();
                 UpdateAutoStartItem();
@@ -73,7 +73,7 @@ namespace MiBudsApp.UI
 
                 try
                 {
-                    // Cantos arredondados nativos do Windows 11
+                    // Native Windows 11 rounded corners
                     int round = 2; // DWMWCP_ROUND
                     DwmSetWindowAttribute(contextMenu.Handle, 33, ref round, sizeof(int));
                 }
@@ -91,7 +91,7 @@ namespace MiBudsApp.UI
             DateTime lastHoverRefresh = DateTime.MinValue;
             notifyIcon.MouseMove += (s, e) =>
             {
-                // Atualização rápida de bateria quando o utilizador passa o rato (máx 1x a cada 3s)
+                // Fast battery refresh on hover (max once every 3s)
                 if ((DateTime.UtcNow - lastHoverRefresh).TotalSeconds >= 3)
                 {
                     lastHoverRefresh = DateTime.UtcNow;
@@ -112,13 +112,13 @@ namespace MiBudsApp.UI
                 ShowWindow();
             };
 
-            // Eventos do cliente Bluetooth
+            // Bluetooth client events
             client.Connected += OnDeviceConnected;
             client.Disconnected += OnDeviceDisconnected;
             client.BatteryUpdated += OnBatteryUpdated;
             client.NoiseModeChanged += OnNoiseModeChanged;
 
-            // Evento do sistema de localização
+            // Localization system event
             Localization.LanguageChanged += OnLanguageChanged;
 
             UpdateDeviceTitle();
@@ -131,7 +131,7 @@ namespace MiBudsApp.UI
         {
             contextMenu.Items.Clear();
 
-            // 1. Título do dispositivo: Centralizado e destacado (10.5pt Bold)
+            // 1. Device title: Centered and highlighted (10.5pt Bold)
             itemDeviceTitle = new ToolStripMenuItem(Localization.DeviceTitlePlaceholder)
             {
                 Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
@@ -141,13 +141,13 @@ namespace MiBudsApp.UI
             };
             contextMenu.Items.Add(itemDeviceTitle);
 
-            // 2. Indicador Prominente de Bateria: Ordem Esq (Left) | Caixa (Case) | Dir (Right), altura fixa 46px
+            // 2. Prominent Battery Indicator: Order Left | Case | Right, fixed height 46px
             itemBatteryInfo = new TrayBatteryMenuItem(client);
             contextMenu.Items.Add(itemBatteryInfo);
 
             contextMenu.Items.Add(new ToolStripSeparator());
 
-            // 3. Cabeçalho de Modos de Ruído
+            // 3. Noise Modes Header
             lblModoHeader = new ToolStripMenuItem(Localization.TrayNoiseHeader)
             {
                 Font = new Font("Segoe UI", 8f, FontStyle.Bold),
@@ -157,7 +157,7 @@ namespace MiBudsApp.UI
             };
             contextMenu.Items.Add(lblModoHeader);
 
-            // 4. Modos de Ruído
+            // 4. Noise Modes
             itemModeTrans = new ToolStripMenuItem(Localization.TransparencyMenuText, null, (s, e) => client.SetNoiseMode(NoiseMode.Transparency))
             {
                 Font = new Font("Segoe UI", 9f),
@@ -180,7 +180,7 @@ namespace MiBudsApp.UI
 
             contextMenu.Items.Add(new ToolStripSeparator());
 
-            // 5. Abrir Painel Principal
+            // 5. Open Main Dashboard
             itemOpen = new ToolStripMenuItem(Localization.TrayOpenPanel, null, (s, e) => ShowWindow())
             {
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
@@ -188,7 +188,7 @@ namespace MiBudsApp.UI
             };
             contextMenu.Items.Add(itemOpen);
 
-            // 6. Iniciar com o Windows (com badge explícito [ ON ] / [ OFF ])
+            // 6. Start with Windows (with explicit [ ON ] / [ OFF ] badge)
             itemAutoStart = new ToolStripMenuItem("", null, ToggleAutoStart)
             {
                 Font = new Font("Segoe UI", 9f),
@@ -196,7 +196,7 @@ namespace MiBudsApp.UI
             };
             contextMenu.Items.Add(itemAutoStart);
 
-            // 7. Alternar Idioma (PT / EN)
+            // 7. Toggle Language (PT / EN)
             itemToggleLanguage = new ToolStripMenuItem("", null, (s, e) => Localization.ToggleLanguage())
             {
                 Font = new Font("Segoe UI", 9f),
@@ -206,7 +206,7 @@ namespace MiBudsApp.UI
 
             contextMenu.Items.Add(new ToolStripSeparator());
 
-            // 8. Sair da Aplicação
+            // 8. Exit Application
             itemExit = new ToolStripMenuItem(Localization.TrayExit, null, (s, e) =>
             {
                 notifyIcon.Visible = false;
@@ -394,7 +394,7 @@ namespace MiBudsApp.UI
             }
             else
             {
-                // Ordem OBRIGATÓRIA: Esq (Left) | Caixa (Case) | Dir (Right)
+                // Required order: Left | Case | Right
                 string lVal = (state.Left >= 0 && state.Left <= 100) ? state.Left + "%" + (state.LeftCharging ? "⚡" : "") : "--";
                 string cVal = (state.Case >= 0 && state.Case <= 100) ? state.Case + "%" + (state.CaseCharging ? "⚡" : "") : "--";
                 string rVal = (state.Right >= 0 && state.Right <= 100) ? state.Right + "%" + (state.RightCharging ? "⚡" : "") : "--";
@@ -410,11 +410,11 @@ namespace MiBudsApp.UI
 
         public static Color GetBatteryColor(int level, bool charging)
         {
-            if (charging) return Color.FromArgb(52, 199, 89);    // Verde com ⚡
-            if (level > 50) return Color.FromArgb(52, 199, 89);  // Verde (> 50%)
-            if (level > 20) return Color.FromArgb(255, 159, 10); // Laranja (21% - 50%)
-            if (level >= 0) return Color.FromArgb(255, 69, 58);  // Vermelho (<= 20%)
-            return Color.FromArgb(130, 130, 140);                // Desconectado / Indisponível
+            if (charging) return Color.FromArgb(52, 199, 89);    // Green with ⚡
+            if (level > 50) return Color.FromArgb(52, 199, 89);  // Green (> 50%)
+            if (level > 20) return Color.FromArgb(255, 159, 10); // Orange (21% - 50%)
+            if (level >= 0) return Color.FromArgb(255, 69, 58);  // Red (<= 20%)
+            return Color.FromArgb(130, 130, 140);                // Disconnected / Unavailable
         }
 
         public static void DrawMiniBattery(Graphics g, int x, int y, int w, int h, int percent, bool charging, Color col)
@@ -423,20 +423,20 @@ namespace MiBudsApp.UI
             int bodyW = w - 3;
             int bodyH = h;
 
-            // Corpo externo da bateria com cantos arredondados
+            // Outer battery body with rounded corners
             using (var pen = new Pen(col, 1f))
             {
                 GraphicsExtensions.DrawRoundedRectangle(g, pen, x, y, bodyW, bodyH, 2);
             }
 
-            // Polo positivo na extremidade direita
+            // Positive terminal on the right end
             using (var brush = new SolidBrush(col))
             {
                 int poleH = Math.Max(3, bodyH / 2);
                 int poleY = y + (bodyH - poleH) / 2;
                 g.FillRectangle(brush, x + bodyW, poleY, 2, poleH);
 
-                // Nível interno preenchido com folga segura de 2px
+                // Inner fill level with 2px safe padding
                 if (percent > 0)
                 {
                     int fillMaxW = bodyW - 4;
@@ -476,12 +476,12 @@ namespace MiBudsApp.UI
                     bool chg = (i == 0) ? state.LeftCharging : (i == 1 ? state.CaseCharging : state.RightCharging);
                     Color col = GetBatteryColor(level, chg);
 
-                    // Linha Superior: Rótulo (Esq / Caixa / Dir)
+                    // Top Line: Label (Left / Case / Right)
                     Rectangle topRect = new Rectangle(colRect.Left, colRect.Top + 3, colRect.Width, 14);
                     TextRenderer.DrawText(g, lbl, fontLbl, topRect, Color.FromArgb(135, 135, 145),
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.SingleLine);
 
-                    // Linha Inferior: Símbolo de bateria + Percentagem destacada
+                    // Bottom Line: Battery symbol + highlighted percentage
                     string valStr;
                     if (level >= 0 && level <= 100)
                     {
@@ -518,7 +518,7 @@ namespace MiBudsApp.UI
                             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
                     }
 
-                    // Divisor vertical entre colunas
+                    // Vertical divider between columns
                     if (i < 2)
                     {
                         int divX = colRect.Right;
@@ -548,7 +548,7 @@ namespace MiBudsApp.UI
 
                 if (!client.IsConnected)
                 {
-                    // Desconectado: "Xiaomi EarBuddy\nRedmi Buds 5 Pro\n● Desconectado"
+                    // Disconnected: "Xiaomi EarBuddy\nRedmi Buds 5 Pro\n● Disconnected"
                     string tipDisc = string.Format("{0}\n{1}\n{2}",
                         Localization.AppName,
                         name,
@@ -558,10 +558,10 @@ namespace MiBudsApp.UI
                     return;
                 }
 
-                // Conectado:
-                // Linha 1: Nome do auricular (ex: "Redmi Buds 5 Pro")
-                // Linha 2: Bateria L:.. | Caixa:.. | R:.. (Ordem: Esq | Caixa | Dir)
-                // Linha 3: Modo de ruído (ex: "Modo: Cancelamento")
+                // Connected:
+                // Line 1: Earbud name (e.g., "Redmi Buds 5 Pro")
+                // Line 2: Battery L:.. | Case:.. | R:.. (Order: Left | Case | Right)
+                // Line 3: Noise mode (e.g., "Mode: Cancellation")
                 BatteryState bat = client.Battery;
                 string lStr = (bat != null && bat.Left >= 0 && bat.Left <= 100) ? bat.Left.ToString() + "%" + (bat.LeftCharging ? "⚡" : "") : "--";
                 string cStr = (bat != null && bat.Case >= 0 && bat.Case <= 100) ? bat.Case.ToString() + "%" + (bat.CaseCharging ? "⚡" : "") : "--";
@@ -571,19 +571,19 @@ namespace MiBudsApp.UI
                 string modeLong = Localization.GetNoiseModeTitle(client.CurrentMode);
                 string modeLbl = Localization.TrayModeLabel;
 
-                // Formato 1: Com nome da caixa completo (Caixa/Case) e modo completo
+                // Format 1: Full case label (Caixa/Case) and full mode name
                 string batLine1 = string.Format("L:{0} | {1}:{2} | R:{3}", lStr, Localization.BatteryCase, cStr, rStr);
                 string tip = string.Format("{0}\n{1}\n{2}: {3}", name, batLine1, modeLbl, modeLong);
 
                 if (tip.Length > 63)
                 {
-                    // Formato 2: Com modo abreviado (ANC / Transp. / Desat.)
+                    // Format 2: Short mode name (ANC / Transp. / Desat. / Off)
                     tip = string.Format("{0}\n{1}\n{2}: {3}", name, batLine1, modeLbl, modeShort);
                 }
 
                 if (tip.Length > 63)
                 {
-                    // Formato 3: Caixa abreviada "C" e modo abreviado
+                    // Format 3: Abbreviated case "C" and short mode name
                     string batLine2 = string.Format("L:{0} | C:{1} | R:{2}", lStr, cStr, rStr);
                     tip = string.Format("{0}\n{1}\n{2}: {3}", name, batLine2, modeLbl, modeShort);
                 }
@@ -626,7 +626,7 @@ namespace MiBudsApp.UI
         }
 
         /// <summary>
-        /// Ícone minimalista para o System Tray: Fundo preto puro (#000000) e fone branco (#FFFFFF).
+        /// Minimalist System Tray icon: pure black background (#000000) and white earbud (#FFFFFF).
         /// </summary>
         public static Icon CreateEarbudIcon()
         {
@@ -637,22 +637,22 @@ namespace MiBudsApp.UI
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                 g.Clear(Color.Transparent);
 
-                // Fundo circular preto sólido puro (#000000)
+                // Solid pure black circular background (#000000)
                 using (var brushBg = new SolidBrush(Color.Black))
                 {
                     g.FillEllipse(brushBg, 1, 1, 30, 30);
                 }
 
-                // Silhueta estilizada de auscultador em branco puro (#FFFFFF)
+                // Stylized earbud silhouette in pure white (#FFFFFF)
                 using (var earBrush = new SolidBrush(Color.White))
                 {
-                    // Cabeça do auricular (ovóide ergonómico suave)
+                    // Earbud head (smooth ergonomic oval)
                     g.FillEllipse(earBrush, 8, 7, 13, 11);
 
-                    // Almofada / ponta intra-auricular
+                    // Ear tip / cushion
                     g.FillEllipse(earBrush, 6, 9, 6, 7);
 
-                    // Haste elegante do auricular (stem)
+                    // Sleek earbud stem
                     GraphicsExtensions.FillRoundedRectangle(g, earBrush, 14, 13, 5, 12, 2);
                 }
 
@@ -683,8 +683,8 @@ namespace MiBudsApp.UI
     }
 
     /// <summary>
-    /// Item de menu dedicado com renderização personalizada do cartão de bateria em 3 colunas (Esq | Caixa | Dir).
-    /// Garante que o layout nunca é esmagado ou truncado pelo ContextMenuStrip.
+    /// Dedicated menu item with custom 3-column battery card rendering (Left | Case | Right).
+    /// Ensures the layout is never squished or truncated by ContextMenuStrip.
     /// </summary>
     public class TrayBatteryMenuItem : ToolStripMenuItem
     {
@@ -722,7 +722,7 @@ namespace MiBudsApp.UI
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            // Fundo do item preenchido com a cor do menu para margens perfeitas
+            // Item background filled with menu color for clean margins
             using (var bgBrush = new SolidBrush(Color.FromArgb(22, 23, 28)))
             {
                 g.FillRectangle(bgBrush, 0, 0, this.Width, this.Height);
@@ -739,7 +739,7 @@ namespace MiBudsApp.UI
             int marginY = 4;
             Rectangle cardRect = new Rectangle(actualMarginX, marginY, cardW, this.Height - (marginY * 2));
 
-            // Fundo do cartão arredondado (#1C1E26) e borda 1px (#2E303C)
+            // Rounded card background (#1C1E26) and 1px border (#2E303C)
             using (var cardBrush = new SolidBrush(Color.FromArgb(28, 30, 38)))
             using (var borderPen = new Pen(Color.FromArgb(46, 48, 60), 1f))
             {
@@ -749,7 +749,7 @@ namespace MiBudsApp.UI
 
             int colW = cardRect.Width / 3;
 
-            // Divisores verticais (#2E303C) entre colunas com folga superior e inferior
+            // Vertical dividers (#2E303C) between columns with top and bottom padding
             using (var divPen = new Pen(Color.FromArgb(46, 48, 60), 1f))
             {
                 g.DrawLine(divPen, cardRect.Left + colW, cardRect.Top + 8, cardRect.Left + colW, cardRect.Bottom - 8);
@@ -791,12 +791,12 @@ namespace MiBudsApp.UI
                         chg = hasData && state.RightCharging;
                     }
 
-                    // Linha Superior: Rótulo (Esq / Caixa / Dir), Segoe UI 8pt Bold, sem corte
+                    // Top Line: Label (Left / Case / Right), Segoe UI 8pt Bold, no clipping
                     Rectangle topRect = new Rectangle(colRect.Left, cardRect.Top + 6, colRect.Width, 18);
                     TextRenderer.DrawText(g, lbl, fontLbl, topRect, Color.FromArgb(142, 142, 147),
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoClipping);
 
-                    // Linha Inferior: Mini ícone de bateria + percentagem com cor dinâmica e NoClipping
+                    // Bottom Line: Mini battery icon + percentage with dynamic color and NoClipping
                     int botY = cardRect.Top + 26;
                     int valH = 22;
                     bool hasValue = (level >= 0 && level <= 100);
@@ -850,7 +850,7 @@ namespace MiBudsApp.UI
     }
 
     /// <summary>
-    /// Renderizador do menu de contexto escuro, arredondado e moderno estilo HyperOS.
+    /// HyperOS-style modern dark, rounded context menu renderer.
     /// </summary>
     public class ModernDarkMenuRenderer : ToolStripProfessionalRenderer
     {
@@ -889,13 +889,13 @@ namespace MiBudsApp.UI
 
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
         {
-            // Não destacar fundo para cabeçalhos fixos
+            // Do not highlight background for fixed headers
             if (e.Item == trayManager.ItemDeviceTitle || e.Item == trayManager.LblModoHeader)
             {
                 return;
             }
 
-            // Cartão de bateria com fundo de dashboard exclusivo e cantos arredondados (gerido pelo próprio item)
+            // Battery card with dedicated dashboard background and rounded corners (handled by the item itself)
             if (e.Item == trayManager.ItemBatteryInfo || e.Item is TrayBatteryMenuItem)
             {
                 return;
@@ -917,7 +917,7 @@ namespace MiBudsApp.UI
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            // 1. Título do dispositivo: Centralizado e em destaque (10.5pt Bold)
+            // 1. Device title: Centered and highlighted (10.5pt Bold)
             if (e.Item == trayManager.ItemDeviceTitle)
             {
                 Rectangle titleRect = new Rectangle(0, 0, e.Item.Width, e.Item.Height);
@@ -927,13 +927,13 @@ namespace MiBudsApp.UI
                 return;
             }
 
-            // 2. Cartão de bateria: Renderização gerida pelo próprio TrayBatteryMenuItem.OnPaint
+            // 2. Battery card: Rendering handled by TrayBatteryMenuItem.OnPaint
             if (e.Item == trayManager.ItemBatteryInfo || e.Item is TrayBatteryMenuItem)
             {
                 return;
             }
 
-            // 3. Iniciar com o Windows: Badge [ ON ] / [ OFF ] sleek modern pill imediatamente a seguir ao texto
+            // 3. Start with Windows: Sleek modern [ ON ] / [ OFF ] pill badge immediately after text
             if (e.Item == trayManager.ItemAutoStart)
             {
                 bool isAuto = trayManager.IsAutoStartEnabled();
@@ -1003,7 +1003,7 @@ namespace MiBudsApp.UI
 
         protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
         {
-            // Indicador de seleção circular azul vibrante estilo HyperOS
+            // HyperOS-style vibrant blue circular selection indicator
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             Rectangle r = e.ImageRectangle;
             using (var brush = new SolidBrush(colAccent))

@@ -57,7 +57,7 @@ namespace MiBudsApp
         {
             AppLog.Log("Main started with args: " + string.Join(" ", args));
 
-            // DPI Awareness para ecrãs de alta densidade (4K / Portáteis 125%-150%)
+            // DPI awareness for high-density displays (4K / Laptops 125%-150%)
             try
             {
                 if (Environment.OSVersion.Version.Major >= 6)
@@ -155,12 +155,12 @@ namespace MiBudsApp
             AppLog.Log("XiaomiMmaClient created");
             form = new MainForm(client);
             AppLog.Log("MainForm created");
-            // Não definir this.MainForm para manter o loop do ApplicationContext ativo mesmo quando a janela está oculta (modo -tray)
+            // Do not set this.MainForm so the ApplicationContext loop remains active even when the window is hidden (-tray mode)
             tray = new TrayManager(client, form);
             AppLog.Log("TrayManager created");
             form.SetTrayManager(tray);
 
-            // Iniciar o cliente Bluetooth assíncrono em background
+            // Start the asynchronous Bluetooth client in the background
             client.Start();
             AppLog.Log("client.Start() called");
 

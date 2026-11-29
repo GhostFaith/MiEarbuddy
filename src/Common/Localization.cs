@@ -6,7 +6,6 @@ using MiBudsApp.Bluetooth;
 namespace MiBudsApp.Common
 {
     /// <summary>
-    /// Idiomas suportados pela aplicação.
     /// Supported application languages.
     /// </summary>
     public enum Language
@@ -16,10 +15,10 @@ namespace MiBudsApp.Common
     }
 
     /// <summary>
-    /// Sistema centralizado e modular de localização e definições para Xiaomi EarBuddy.
-    /// Suporta troca de idioma em tempo de execução, persistência no Registro do Windows,
-    /// e notificação de eventos para atualização instantânea da interface.
-    /// 100% compatível com C# 5 e .NET Framework 4.0+.
+    /// Centralized, modular localization and settings system for Xiaomi EarBuddy.
+    /// Supports runtime language switching, Windows Registry persistence,
+    /// and event notifications for instant UI updates.
+    /// 100% compatible with C# 5 and .NET Framework 4.0+.
     /// </summary>
     public static class Localization
     {
@@ -31,7 +30,6 @@ namespace MiBudsApp.Common
         private static readonly object _syncLock = new object();
 
         /// <summary>
-        /// Evento disparado quando o idioma é alterado.
         /// Fired whenever the active language is changed.
         /// </summary>
         public static event EventHandler LanguageChanged;
@@ -57,8 +55,8 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Obtém ou define o idioma atual.
-        /// Ao definir, guarda automaticamente no Registro do Windows e notifica a UI via LanguageChanged.
+        /// Gets or sets the current language.
+        /// When set, automatically saves to the Windows Registry and notifies the UI via LanguageChanged.
         /// </summary>
         public static Language CurrentLanguage
         {
@@ -83,7 +81,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Indica se o idioma ativo é o Português.
+        /// Indicates whether the active language is Portuguese.
         /// </summary>
         public static bool IsPortuguese
         {
@@ -99,7 +97,6 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Alterna entre Português e Inglês, gravando no Registro e notificando a interface.
         /// Toggles between PT and EN, persists to registry, and notifies subscribers.
         /// </summary>
         public static void ToggleLanguage()
@@ -108,7 +105,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Define explicitamente o idioma e guarda a preferência no Registro.
+        /// Explicitly sets the language and saves the preference to the Registry.
         /// </summary>
         public static void SetLanguage(Language language)
         {
@@ -128,11 +125,11 @@ namespace MiBudsApp.Common
             }
         }
 
-        #region Persistência no Registro & Deteção do Sistema
+        #region Registry Persistence & System Detection
 
         /// <summary>
-        /// Carrega a preferência do utilizador a partir de HKCU\Software\MiEarbuddy\Language.
-        /// Se não existir, utiliza o idioma do sistema (PT se português, EN se inglês, por defeito PT).
+        /// Loads the user preference from HKCU\Software\MiEarbuddy\Language.
+        /// If not found, uses the system language (PT if Portuguese, EN if English, defaulting to PT).
         /// </summary>
         private static Language LoadLanguagePreference()
         {
@@ -164,7 +161,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Deteta o idioma padrão com base na cultura de interface do Windows.
+        /// Detects the default language based on the Windows UI culture.
         /// </summary>
         private static Language DetectSystemDefaultLanguage()
         {
@@ -189,7 +186,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Grava a preferência em HKCU\Software\MiEarbuddy\Language ("PT" ou "EN").
+        /// Saves the preference in HKCU\Software\MiEarbuddy\Language ("PT" or "EN").
         /// </summary>
         private static void SaveLanguagePreference(Language language)
         {
@@ -208,7 +205,7 @@ namespace MiBudsApp.Common
 
         #endregion
 
-        #region Textos Gerais da Aplicação
+        #region General Application Strings
 
         public static string AppName
         {
@@ -247,7 +244,7 @@ namespace MiBudsApp.Common
 
         #endregion
 
-        #region Estado da Ligação
+        #region Connection Status
 
         public static string StatusConnected
         {
@@ -291,14 +288,14 @@ namespace MiBudsApp.Common
 
         #endregion
 
-        #region Modos de Ruído & Cabeçalho
+        #region Noise Modes & Header
 
         public static string NoiseControlHeader
         {
             get { return IsPortuguese ? "CONTROLO DE RUÍDO" : "NOISE CONTROL"; }
         }
 
-        // Transparência / Transparency
+        // Transparency
         public static string TransparencyTitle
         {
             get { return IsPortuguese ? "Transparência" : "Transparency"; }
@@ -319,7 +316,7 @@ namespace MiBudsApp.Common
             get { return IsPortuguese ? "🔊 Transparência" : "🔊 Transparency"; }
         }
 
-        // Cancelamento de Ruído / Noise Cancellation
+        // Noise Cancellation
         public static string NoiseCancellationTitle
         {
             get { return IsPortuguese ? "Cancelamento" : "Cancellation"; }
@@ -340,7 +337,7 @@ namespace MiBudsApp.Common
             get { return IsPortuguese ? "🔇 Cancelamento de Ruído" : "🔇 Noise Cancellation"; }
         }
 
-        // Desativado / Off
+        // Off
         public static string OffTitle
         {
             get { return IsPortuguese ? "Desativado" : "Off"; }
@@ -363,7 +360,7 @@ namespace MiBudsApp.Common
 
         #endregion
 
-        #region Bateria
+        #region Battery
 
         public static string BatteryLeft
         {
@@ -407,7 +404,7 @@ namespace MiBudsApp.Common
 
         #endregion
 
-        #region Rodapé & Botões de Ação
+        #region Footer & Action Buttons
 
         public static string BtnMinimize
         {
@@ -446,7 +443,7 @@ namespace MiBudsApp.Common
 
         #endregion
 
-        #region Menu de Contexto do Tray & Tooltip
+        #region Tray Context Menu & Tooltip
 
         public static string TrayNoiseHeader
         {
@@ -475,10 +472,10 @@ namespace MiBudsApp.Common
 
         #endregion
 
-        #region Métodos Auxiliares de Formatação
+        #region Formatting Helpers
 
         /// <summary>
-        /// Obtém o título do modo de ruído (para os botões do formulário).
+        /// Gets the noise mode title (for form buttons).
         /// </summary>
         public static string GetNoiseModeTitle(NoiseMode mode)
         {
@@ -495,7 +492,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Obtém o subtítulo do modo de ruído (para os botões do formulário).
+        /// Gets the noise mode subtitle (for form buttons).
         /// </summary>
         public static string GetNoiseModeSubtitle(NoiseMode mode)
         {
@@ -512,7 +509,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Obtém a abreviação do modo de ruído (ex.: "Transp.", "ANC", "Desat." / "Off").
+        /// Gets the short noise mode name (e.g., "Transp.", "ANC", "Desat." / "Off").
         /// </summary>
         public static string GetNoiseModeShort(NoiseMode mode)
         {
@@ -529,7 +526,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Obtém o texto do item de menu de contexto da bandeja.
+        /// Gets the tray context menu item text.
         /// </summary>
         public static string GetNoiseModeMenuText(NoiseMode mode)
         {
@@ -546,7 +543,7 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Formata o texto de percentagem dos badges de bateria (ex: "85%", "85% ⚡", "⚡ A carregar", "--").
+        /// Formats the battery badge percentage text (e.g., "85%", "85% ⚡", "⚡ Charging", "--").
         /// </summary>
         public static string FormatBatteryBadgeText(int percent, bool charging)
         {
@@ -567,8 +564,8 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Formata a linha de resumo da bateria no menu de contexto da bandeja.
-        /// Exemplo: "🔋 Esq: 80% | Caixa: 100% | Dir: 80%" ou "🔋 Left: 80% | Case: 100% | Right: 80%"
+        /// Formats the battery summary line in the tray context menu.
+        /// Example: "🔋 Esq: 80% | Caixa: 100% | Dir: 80%" or "🔋 Left: 80% | Case: 100% | Right: 80%"
         /// </summary>
         public static string FormatTrayBatteryLine(string left, string caseBat, string right)
         {
@@ -578,8 +575,8 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Formata o título do dispositivo no menu de contexto da bandeja.
-        /// Exemplo: "Redmi Buds 5 Pro" ou "Redmi Buds 5 Pro (Desligado)"
+        /// Formats the device title in the tray context menu.
+        /// Example: "Redmi Buds 5 Pro" or "Redmi Buds 5 Pro (Disconnected)"
         /// </summary>
         public static string FormatTrayDeviceTitle(string deviceName, bool isConnected)
         {
@@ -599,8 +596,8 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Formata o texto do tooltip do NotifyIcon na bandeja, respeitando rigorosamente o limite de 63 caracteres do Windows.
-        /// Formato: "{NomeDispositivo}\n{ResumoBateria}\n{Modo/Mode}: {ModoRuido}"
+        /// Formats the NotifyIcon tray tooltip text, strictly respecting the Windows 63-character limit.
+        /// Format: "{DeviceName}\n{BatterySummary}\n{Mode}: {NoiseMode}"
         /// </summary>
         public static string FormatTrayTooltip(string deviceName, string batterySummary, string modeSummary)
         {
@@ -619,8 +616,8 @@ namespace MiBudsApp.Common
         }
 
         /// <summary>
-        /// Formata o texto do tooltip diretamente a partir do estado de bateria e modo de ruído.
-        /// Respeita rigorosamente o limite de 63 caracteres do NotifyIcon.
+        /// Formats the tooltip text directly from the battery state and noise mode.
+        /// Strictly respects the 63-character NotifyIcon limit.
         /// </summary>
         public static string FormatTrayTooltip(string deviceName, BatteryState battery, NoiseMode mode)
         {
