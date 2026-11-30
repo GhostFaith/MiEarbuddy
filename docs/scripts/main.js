@@ -13,17 +13,19 @@ try {
   // Graceful fallback for offline / local preview
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initMain() {
   // 1. Reveal elements already in viewport immediately
   const checkInitialVisibility = () => {
     document.querySelectorAll('.reveal-on-scroll, .reveal-scale').forEach(el => {
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
+      if (rect.top < window.innerHeight + 100 && rect.bottom > -100) {
         el.classList.add('is-revealed');
       }
     });
   };
   checkInitialVisibility();
+  setTimeout(checkInitialVisibility, 100);
+  setTimeout(checkInitialVisibility, 500);
 
   // 2. IntersectionObserver for smooth Apple-style scroll reveal
   if ('IntersectionObserver' in window) {
@@ -36,8 +38,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }, {
       root: null,
-      rootMargin: '0px 0px -50px 0px',
-      threshold: 0.05
+      rootMargin: '50px 0px 50px 0px',
+      threshold: 0.01
     });
 
     document.querySelectorAll('.reveal-on-scroll, .reveal-scale').forEach(el => {
@@ -116,4 +118,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMain);
+} else {
+  initMain();
+}

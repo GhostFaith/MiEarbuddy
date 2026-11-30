@@ -3,7 +3,7 @@
  * Renders realistic acoustic DSP response and mode switching
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+function initAncSimulator() {
   const canvas = document.getElementById('ancWaveCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -152,4 +152,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   drawWaveforms();
   setMode('anc');
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAncSimulator);
+} else {
+  initAncSimulator();
+}

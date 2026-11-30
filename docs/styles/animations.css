@@ -14,10 +14,11 @@ html.js .reveal-on-scroll {
   will-change: opacity, transform;
 }
 
+html.js .reveal-on-scroll.is-revealed,
 .reveal-on-scroll.is-revealed,
 html:not(.js) .reveal-on-scroll {
-  opacity: 1;
-  transform: translateY(0);
+  opacity: 1 !important;
+  transform: translateY(0) !important;
 }
 
 /* Stagger delay helpers */
@@ -36,10 +37,11 @@ html.js .reveal-scale {
   will-change: opacity, transform;
 }
 
+html.js .reveal-scale.is-revealed,
 .reveal-scale.is-revealed,
 html:not(.js) .reveal-scale {
-  opacity: 1;
-  transform: scale(1) translateY(0);
+  opacity: 1 !important;
+  transform: scale(1) translateY(0) !important;
 }
 
 /* --------------------------------------------------------------------------

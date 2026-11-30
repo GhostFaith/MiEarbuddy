@@ -433,8 +433,8 @@ function toggleLanguage() {
   setLanguage(nextLang);
 }
 
-// Initialize on DOM ready
-document.addEventListener('DOMContentLoaded', () => {
+// Initialize on DOM ready or immediately if already loaded
+function initI18n() {
   setLanguage(currentLanguage);
 
   document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
@@ -443,7 +443,13 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleLanguage();
     });
   });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initI18n);
+} else {
+  initI18n();
+}
 
 window.i18n = {
   getTranslation,
