@@ -2,8 +2,30 @@
  * MiEarbuddy — Main Script (Apple Aesthetic & Interactions)
  */
 
+import { inject } from '@vercel/analytics';
+import './i18n.js';
+import './anc-simulator.js';
+
+// Initialize Vercel Analytics tracking
+try {
+  inject();
+} catch (e) {
+  // Graceful fallback for offline / local preview
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. IntersectionObserver for smooth Apple-style scroll reveal
+  // 1. Reveal elements already in viewport immediately
+  const checkInitialVisibility = () => {
+    document.querySelectorAll('.reveal-on-scroll, .reveal-scale').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('is-revealed');
+      }
+    });
+  };
+  checkInitialVisibility();
+
+  // 2. IntersectionObserver for smooth Apple-style scroll reveal
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
@@ -15,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, {
       root: null,
       rootMargin: '0px 0px -50px 0px',
-      threshold: 0.1
+      threshold: 0.05
     });
 
     document.querySelectorAll('.reveal-on-scroll, .reveal-scale').forEach(el => {

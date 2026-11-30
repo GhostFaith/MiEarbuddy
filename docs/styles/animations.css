@@ -6,7 +6,7 @@
 /* --------------------------------------------------------------------------
    Scroll Reveal Animations
    -------------------------------------------------------------------------- */
-.reveal-on-scroll {
+html.js .reveal-on-scroll {
   opacity: 0;
   transform: translateY(32px);
   transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
@@ -14,7 +14,8 @@
   will-change: opacity, transform;
 }
 
-.reveal-on-scroll.is-revealed {
+.reveal-on-scroll.is-revealed,
+html:not(.js) .reveal-on-scroll {
   opacity: 1;
   transform: translateY(0);
 }
@@ -27,7 +28,7 @@
 .delay-5 { transition-delay: 0.5s; }
 
 /* Scale Reveal for visual hero & cards */
-.reveal-scale {
+html.js .reveal-scale {
   opacity: 0;
   transform: scale(0.94) translateY(24px);
   transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
@@ -35,7 +36,8 @@
   will-change: opacity, transform;
 }
 
-.reveal-scale.is-revealed {
+.reveal-scale.is-revealed,
+html:not(.js) .reveal-scale {
   opacity: 1;
   transform: scale(1) translateY(0);
 }
