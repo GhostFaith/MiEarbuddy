@@ -1,8 +1,8 @@
-﻿# Mi Earbuddy 🎧
+# Mi Earbuddy 🎧
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=flat&logo=windows)](https://github.com/Ghost-Faith/MiEarbuddy)
-[![Framework](https://img.shields.io/badge/.NET%20Framework-4.0%2B-512BD4?style=flat&logo=dotnet)](https://github.com/Ghost-Faith/MiEarbuddy)
-[![Language](https://img.shields.io/badge/Language-C%23-239120?style=flat&logo=csharp)](https://github.com/Ghost-Faith/MiEarbuddy)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=flat&logo=windows)](https://github.com/GhostFaith/MiEarbuddy)
+[![Framework](https://img.shields.io/badge/.NET%20Framework-4.0%2B-512BD4?style=flat&logo=dotnet)](https://github.com/GhostFaith/MiEarbuddy)
+[![Language](https://img.shields.io/badge/Language-C%23-239120?style=flat&logo=csharp)](https://github.com/GhostFaith/MiEarbuddy)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A native, ultra-lightweight Windows desktop companion designed specifically for **Xiaomi & Redmi Earbuds** (including **Redmi Buds 5 Pro**). Inspired by the official **Xiaomi HyperOS Dark Theme** mobile application.
@@ -133,7 +133,7 @@ This project is licensed under the MIT License - feel free to use, modify, and c
 
 ## 🛡️ Project Identity & Forking Guidelines
 
-- **Mi Earbuddy** is the official name and brand identity created and maintained by **Ghost-Faith**.
+- **Mi Earbuddy** is the official name and brand identity created and maintained by **GhostFaith**.
 - Community forks, adaptations, and improvements to the source code are fully permitted under the MIT License.
 - However, any distributed modified versions or derivative software **must use a distinctly different name, logo, and visual identity** to prevent user confusion with the official Mi Earbuddy application.
-- Modified distributions must retain the original copyright notice crediting **Ghost-Faith**.
+- Modified distributions must retain the original copyright notice crediting **GhostFaith**.
